@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三个半医生全域智慧养老服务监控云平台</title>
+  <style>
+    :root {
+      --bg: #0d1b4b;
+      --panel: rgba(6, 28, 58, .92);
+      --panel2: rgba(8, 34, 76, .72);
+      --border: #1a4a7a;
+      --border2: #3850c8;
+      --cyan: #00c8ff;
+      --cyan2: #00e5ff;
+      --green: #00ff99;
+      --gold: #ffd700;
+      --orange: #ff9900;
+      --red: #ff4444;
+      --gray: #888;
+      --text: #e8f4ff;
+      --dim: #7eb8d4;
+      --muted: #90a4ae;
+      --pink: #ff8aab;
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #04122f; color: var(--text); }
+    body { display: grid; place-items: center; }
+    button { font: inherit; cursor: pointer; }
+    .stage {
+      width: min(100vw, 1920px);
+      height: min(100vh, 1080px);
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      position: relative;
+      background:
+        radial-gradient(ellipse at 50% 6%, rgba(0, 200, 255, .16), transparent 38%),
+        radial-gradient(circle at 18% 30%, rgba(56, 80, 200, .18), transparent 28%),
+        radial-gradient(circle at 82% 48%, rgba(0, 255, 153, .07), transparent 26%),
+        var(--bg);
+      box-shadow: 0 0 80px rgba(0,0,0,.48);
+    }
+    @media (max-aspect-ratio: 16 / 9) { .stage { width: 100vw; height: calc(100vw * 9 / 16); } }
+    @media (min-aspect-ratio: 16 / 9) { .stage { height: 100vh; width: calc(100vh * 16 / 9); } }
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .32;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0,200,255,.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,200,255,.08) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(to bottom, #000, transparent 88%);
+    }
+    .screen { position: relative; z-index: 1; width: 100%; height: 100%; display: flex; flex-direction: column; padding: 6px 12px 8px; font-size: clamp(10px, .68vw, 13px); }
+    .header {
+      min-height: 108px;
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 260px 1fr 220px;
+      align-items: start;
+      padding-top: 4px;
+      position: relative;
+      border-bottom: 1px solid rgba(0,200,255,.15);
+      background: linear-gradient(180deg, rgba(0,80,160,.22), transparent);
+    }
+    .header::after { content:""; position:absolute; left:50%; bottom:0; transform:translateX(-50%); width:62%; height:1px; background:linear-gradient(90deg, transparent, var(--cyan), transparent); opacity:.68; }
+    .brand-note { color: var(--dim); padding: 6px 0 0 4px; font-size: 12px; line-height: 1.8; }
+    .brand-note b { color: var(--cyan); font-weight: 400; text-shadow: 0 0 8px rgba(0,200,255,.45); }
+    .header-center { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .title-wrap { width: 100%; display: flex; align-items: center; justify-content: center; gap: 16px; }
+    .title-line { flex: 1; max-width: 140px; height: 2px; background: linear-gradient(90deg, transparent, rgba(0,200,255,.72)); }
+    .title-line.r { background: linear-gradient(90deg, rgba(0,200,255,.72), transparent); }
+    h1 { color: #fff; font-size: clamp(22px, 1.38vw, 27px); font-weight: 700; letter-spacing: 3px; white-space: nowrap; text-shadow: 0 0 24px rgba(0,229,255,.58), 0 0 48px rgba(0,100,255,.25); }
+    .nav { display: flex; gap: 10px; justify-content: center; }
+    .nav button {
+      min-width: 170px;
+      height: 46px;
+      color: var(--dim);
+      border: 1px solid rgba(56,80,200,.6);
+      background: rgba(0,40,90,.45);
+      clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
+      position: relative;
+      font-size: 18px;
+      letter-spacing: 1px;
+      transition: .25s;
+    }
+    .nav button.active, .nav button:hover { color: #fff; border-color: var(--cyan); background: linear-gradient(180deg, rgba(0,150,220,.56), rgba(0,54,116,.45)); box-shadow: 0 0 22px rgba(0,200,255,.36), inset 0 0 26px rgba(0,200,255,.12); }
+    .nav button.active::after { content:""; position:absolute; left:14%; right:14%; bottom:0; height:4px; background:linear-gradient(90deg, transparent, var(--cyan), transparent); box-shadow:0 0 14px var(--cyan); }
+    .top-tools { justify-self: end; width: 100%; padding-top: 4px; display: flex; justify-content: flex-end; align-items: flex-start; }
+    .select-wrap { position: relative; }
+    .select-wrap::after { content: ""; position: absolute; right: 9px; top: 15px; border: 5px solid transparent; border-top-color: var(--cyan); pointer-events: none; }
+    .region-select {
+      width: 100%;
+      height: 34px;
+      color: #dff8ff;
+      border: 1px solid rgba(0,200,255,.45);
+      border-radius: 3px;
+      background: rgba(0,42,95,.72);
+      padding: 0 24px 0 8px;
+      outline: none;
+      appearance: none;
+      box-shadow: inset 0 0 18px rgba(0,200,255,.08);
+    }
+    .region-select:focus { border-color: var(--cyan); box-shadow: 0 0 12px rgba(0,200,255,.28), inset 0 0 18px rgba(0,200,255,.1); }
+    .clock-box { justify-self: end; padding-top: 0; color: #fff; text-align: right; font-size: 14px; line-height: 1.8; font-variant-numeric: tabular-nums; text-shadow: 0 0 10px rgba(0,200,255,.5); }
+    .clock-box span { color: var(--dim); font-size: 12px; }
+
+    .page-wrap { flex: 1; min-height: 0; position: relative; }
+    .page { position: absolute; inset: 0; display: none; opacity: 0; transition: opacity .3s; min-height: 0; }
+    .page.active { display: block; opacity: 1; }
+    .grid { height: 100%; min-height: 0; display: grid; gap: 10px; }
+    .overview { grid-template-columns: 26.5% 43% 1fr; }
+    .home, .visit-care { grid-template-columns: 24% 50% 1fr; }
+    .orders { grid-template-rows: 68% 1fr; }
+    .orders-top { display: grid; grid-template-columns: 27% 46% 1fr; gap: 10px; min-height: 0; }
+    .cols { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+    .panel { min-height: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 4px; background: var(--panel); box-shadow: inset 0 0 24px rgba(0,120,220,.08); }
+    .panel.hot { border-color: rgba(255,68,68,.55); box-shadow: inset 0 0 24px rgba(255,68,68,.08); }
+    .panel-title { flex-shrink: 0; min-height: 32px; padding: 5px 10px; display: flex; align-items: center; gap: 6px; color: var(--cyan); font-size: 15px; font-weight: 700; border-bottom: 1px solid rgba(26,74,122,.6); }
+    .title-icon { width: 14px; height: 14px; flex-shrink: 0; background: linear-gradient(135deg, var(--cyan), var(--border2)); clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); }
+    .panel-body { flex: 1; min-height: 0; overflow: hidden; padding: 9px; }
+    .flex1 { flex: 1; }
+    .flex12 { flex: 1.2; }
+    .flex14 { flex: 1.4; }
+    .flex16 { flex: 1.6; }
+    .overview > .cols:first-child > .panel:nth-child(1) { flex: 1.14; }
+    .overview > .cols:first-child > .panel:nth-child(2) { flex: .86; }
+    .overview > .cols:first-child > .panel:nth-child(3) { flex: 1.18; }
+    .overview > .cols:nth-child(3) > .panel:nth-child(1) { flex: 1.12; }
+    .overview > .cols:nth-child(3) > .panel:nth-child(2) { flex: .92; }
+    .overview > .cols:nth-child(3) > .panel:nth-child(3) { flex: 1.08; }
+    .overview > .cols:first-child > .panel:nth-child(2) { flex: .82; }
+    .overview > .cols:nth-child(3) > .panel:nth-child(2) { flex: .86; }
+    .overview > .cols:nth-child(3) > .panel:nth-child(3) { flex: 1.22; }
+    .home > .cols:first-child > .panel { flex: 1; }
+    .home > .cols:first-child > .panel:nth-child(2) { flex: 1.08; }
+    .home > .cols:first-child > .panel:nth-child(4) { flex: 1.12; }
+    .home > .cols:nth-child(2) > .panel { flex: 1; }
+    .home > .cols:nth-child(3) > .panel { flex: 1; }
+    .home > .cols:nth-child(3) > .panel:nth-child(1) { flex: 1.25; }
+    .visit-care > .cols > .panel { flex: 1; }
+    .visit-care > .cols:nth-child(2) > .panel:first-child { flex: 1.15; }
+    .visit-care > .cols:nth-child(2) > .panel:last-child { flex: .85; }
+    .orders-top > .cols:nth-child(2) > .panel:first-child { flex: .22; }
+    .orders-top > .cols:nth-child(2) > .panel:last-child { flex: 1; }
+
+    .module-kpi { flex-shrink: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+    .module-kpi.two { grid-template-columns: 1.2fr 1fr; }
+    .num-card { padding: 8px; min-width: 0; border: 1px solid rgba(0,200,255,.24); border-radius: 4px; background: rgba(0,40,90,.34); text-align: center; }
+    .num-card .n { color: var(--cyan2); font-size: 28px; line-height: 1; font-weight: 700; font-family: "DIN Alternate","Arial Narrow",sans-serif; text-shadow: 0 0 14px rgba(0,229,255,.48); white-space: nowrap; }
+    .num-card .l { margin-top: 5px; color: var(--dim); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .num-card.big .n { font-size: 42px; }
+    .num-card.green .n { color: var(--green); }
+    .num-card.orange .n { color: var(--orange); }
+    .num-card.red .n { color: var(--red); animation: alarm .8s infinite; }
+    @keyframes alarm { 50% { opacity: .72; text-shadow: 0 0 18px rgba(255,68,68,.9); } }
+
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .visit-card { height: 100%; display: grid; grid-template-rows: 52px 20px 1fr; gap: 8px; }
+    .visit-summary { display: grid; grid-template-columns: 1fr 1fr 92px; gap: 8px; align-items: stretch; border-radius: 4px; background: rgba(12,52,98,.44); padding: 7px 8px; }
+    .visit-metric span { display: block; color: var(--dim); font-size: 11px; white-space: nowrap; }
+    .visit-metric b { display: block; margin-top: 6px; color: var(--cyan); font-size: 27px; line-height: 1; font-family: "DIN Alternate","Arial Narrow",sans-serif; text-shadow: 0 0 12px rgba(0,200,255,.45); }
+    .visit-metric.green b { color: var(--green); }
+    .visit-metric.warn { text-align: right; }
+    .visit-metric.warn span { color: var(--orange); }
+    .visit-metric.warn b { display: inline-block; min-width: 44px; padding: 4px 9px; color: var(--orange); border: 1px solid rgba(255,153,0,.45); border-radius: 3px; background: rgba(255,153,0,.12); font-size: 18px; }
+    .visit-subhead { display: flex; align-items: center; justify-content: space-between; color: var(--dim); font-size: 12px; }
+    .visit-subhead b { color: var(--cyan); font-weight: 400; font-size: 11px; }
+    .visit-top { display: grid; align-content: start; gap: 7px; }
+    .visit-row { display: grid; grid-template-columns: 60px 1fr 28px; gap: 7px; align-items: center; color: var(--dim); font-size: 12px; }
+    .visit-track { height: 10px; border-radius: 2px; background: rgba(0,200,255,.08); overflow: hidden; }
+    .visit-fill { height: 100%; width: var(--w); border-radius: 2px; background: linear-gradient(90deg, #00d7ff, #18c9ff); box-shadow: 0 0 12px rgba(0,200,255,.38); }
+    .visit-row strong { color: #dff8ff; font-size: 11px; font-weight: 400; }
+    .elder-summary { height: 100%; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+    .elder-head { border-bottom: 1px solid rgba(126,184,212,.16); padding-bottom: 8px; }
+    .elder-head-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; color: var(--dim); font-size: 13px; font-weight: 700; }
+    .elder-total { margin-top: 6px; color: var(--cyan); font-size: 52px; line-height: 1; font-family: "DIN Alternate","Arial Narrow",sans-serif; font-weight: 700; letter-spacing: 2px; text-shadow: 0 0 20px rgba(0,200,255,.45); }
+    .service-total { margin-top: 4px; color: var(--cyan); font-size: 56px; line-height: 1; font-family: "DIN Alternate","Arial Narrow",sans-serif; font-weight: 700; letter-spacing: 2px; text-shadow: 0 0 24px rgba(0,229,255,.5); }
+    .service-total-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; border-bottom: 1px solid rgba(126,184,212,.2); padding-bottom: 8px; }
+    .service-total-head .elder-delta { align-self: center; font-size: 14px; font-weight: 700; }
+    .elder-delta { color: var(--green); font-size: 13px; white-space: nowrap; text-align: right; }
+    .elder-meta { margin-top: 8px; display: flex; justify-content: flex-end; gap: 8px; color: var(--dim); font-size: 11px; white-space: nowrap; }
+    .elder-meta .male-txt { color: #9bb7c8; }
+    .elder-meta .female-txt { color: var(--pink); }
+    .elder-age-block { min-height: 0; display: grid; grid-template-rows: auto 1fr 14px; }
+    .elder-age-title { color: var(--dim); font-size: 12px; margin-bottom: 3px; }
+    .elder-age-title b { margin-left: 8px; color: var(--cyan); font-size: 10px; font-weight: 400; }
+    .elder-age-chart { height: 100%; display: grid; grid-template-columns: 34px 1fr; gap: 6px; min-height: 0; }
+    .elder-axis { display: grid; grid-template-rows: repeat(3,1fr); color: var(--dim); font-size: 10px; align-items: start; padding-top: 3px; }
+    .elder-axis-label { color: var(--cyan); font-size: 10px; align-self: start; }
+    .elder-age-bars { position: relative; display: grid; grid-template-columns: repeat(6,1fr); gap: 6px; align-items: end; padding-top: 8px; border-bottom: 1px solid rgba(0,200,255,.45); }
+    .elder-age-bars::before { content:""; position:absolute; left:0; right:0; top:50%; border-top:1px solid rgba(126,184,212,.15); }
+    .elder-age { position: relative; display: grid; grid-template-rows: 1fr 16px; height: 100%; align-items: end; text-align: center; color: var(--dim); font-size: 10px; }
+    .elder-x-label { padding-left: 40px; color: var(--cyan); font-size: 10px; text-align: center; }
+    .elder-pair { height: 100%; display: flex; justify-content: center; align-items: end; gap: 4px; }
+    .elder-bar { width: 8px; min-height: 2px; border-radius: 3px 3px 0 0; box-shadow: 0 0 10px currentColor; }
+    .elder-bar.m { color: var(--cyan); background: var(--cyan); }
+    .elder-bar.f { color: var(--pink); background: var(--pink); }
+    .age-bars { height: 100%; display: flex; align-items: flex-end; gap: 4px; padding-top: 4px; }
+    .age { flex: 1; text-align: center; }
+    .male, .female { min-height: 2px; border-radius: 2px 2px 0 0; margin: 0 auto; }
+    .male { width: 70%; background: linear-gradient(180deg, #1e5aff, var(--cyan)); }
+    .female { width: 50%; margin-top: 2px; background: linear-gradient(180deg, #cc4488, var(--pink)); }
+    .age .cnt { margin-top: 3px; color: var(--cyan); font-size: 9px; }
+    .age .nm { margin-top: 3px; color: var(--dim); font-size: 9px; }
+
+    .donut-grid { height: 100%; display: grid; grid-template-columns: 94px 1fr; gap: 8px; align-items: center; }
+    .donut { width: 86px; height: 86px; margin: auto; border-radius: 50%; position: relative; background: conic-gradient(var(--red) 0 26%, var(--orange) 26% 44%, var(--cyan) 44% 66%, #1e5aff 66% 82%, #7e57c2 82% 94%, var(--gray) 94% 100%); box-shadow: 0 0 18px rgba(0,200,255,.14); }
+    .donut::after { content: attr(data-center); position: absolute; inset: 17px; display: grid; place-items: center; border-radius: 50%; color: var(--cyan); background: #0a2540; border: 1px solid rgba(0,200,255,.22); font-size: 12px; font-weight: 700; }
+    .donut.demand { background: conic-gradient(#3c40bf 0 35%, #39c4b7 35% 46%, #43b63c 46% 56%, #ffc21a 56% 66%, #e91e4d 66% 76%, #836bbf 76% 85%, #264f91 85% 93%, #247f73 93% 97%, #236d24 97% 100%); }
+    .donut.mode { background: conic-gradient(var(--cyan) 0 45%, #1e5aff 45% 67%, #7e57c2 67% 87%, #00a86b 87% 100%); }
+    .legend { color: var(--dim); font-size: 11px; }
+    .legend-line { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dashed rgba(26,74,122,.3); }
+    .legend-left { min-width: 0; display: flex; align-items: center; gap: 7px; }
+    .legend-swatch { width: 10px; height: 10px; flex-shrink: 0; border-radius: 2px; background: var(--swatch, var(--cyan)); box-shadow: 0 0 8px var(--swatch, rgba(0,200,255,.7)); }
+    .legend-line b { color: var(--cyan); font-weight: 600; }
+    .danger { color: var(--red); }
+    .warn { color: var(--orange); }
+    .ok { color: var(--green); }
+
+    .bar-list .row { display: flex; align-items: center; margin-bottom: 5px; font-size: 11px; }
+    .row .name { width: 100px; flex-shrink: 0; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .track { flex: 1; height: 7px; border-radius: 4px; margin: 0 6px; overflow: hidden; background: rgba(0,40,80,.62); }
+    .fill { width: var(--w); height: 100%; background: linear-gradient(90deg, #1e5aff, var(--cyan)); }
+    .fill.green { background: linear-gradient(90deg, #00a86b, var(--green)); }
+    .fill.orange { background: linear-gradient(90deg, #ff6d00, var(--orange)); }
+    .fill.red { background: linear-gradient(90deg, #a0162f, var(--red)); }
+    .row b { color: var(--cyan); white-space: nowrap; }
+    .chronic-board { height: 100%; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; }
+    .chronic-top { display: grid; grid-template-columns: 1.08fr .92fr; gap: 8px; }
+    .chronic-card { min-width: 0; padding: 8px; border: 1px solid rgba(0,200,255,.24); border-radius: 4px; background: linear-gradient(135deg, rgba(0,64,118,.52), rgba(6,26,62,.58)); }
+    .chronic-card span { display: block; color: var(--dim); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chronic-card b { display: block; margin-top: 4px; color: var(--cyan); font-size: 24px; line-height: 1; font-family: "DIN Alternate","Arial Narrow",sans-serif; text-shadow: 0 0 12px rgba(0,200,255,.45); }
+    .chronic-card.hot b { color: var(--orange); }
+    .chronic-rank { min-height: 0; display: grid; align-content: center; padding: 4px 0; }
+    .chronic-rank .row { margin-bottom: 7px; font-size: 12px; }
+    .chronic-rank .row .name { width: 126px; color: #d8f7ff; }
+    .chronic-rank .track { height: 9px; background: rgba(0,40,80,.8); }
+    .chronic-rank .row:first-child .fill { background: linear-gradient(90deg, #3558ff, #20d7ff); box-shadow: 0 0 12px rgba(0,200,255,.42); }
+    .chronic-rank .row:first-child b { color: #7ff6ff; font-size: 14px; }
+    .chronic-tags { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .chronic-tag { padding: 6px 7px; border: 1px solid rgba(255,153,0,.28); border-radius: 3px; background: rgba(255,153,0,.09); color: var(--dim); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chronic-tag b { color: var(--orange); font-weight: 600; }
+    .overview-service-ability { height: 100%; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; }
+    .ability-bottom { color: var(--dim); font-size: 9px; display: flex; gap: 10px; white-space: nowrap; overflow: hidden; }
+    .realtime-list { height: 100%; overflow: hidden; }
+    .weak-layout { display: grid; grid-template-columns: 1.05fr 86px 1fr; gap: 10px; height: calc(100% - 58px); margin-top: 8px; align-items: center; }
+    .weak-layout .donut { width: 82px; height: 82px; }
+    .weak-source .row .name { width: 68px; }
+    .weak-source .track { margin: 0 5px; }
+    .care-grid { height: 100%; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+    .care-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .care-kpis .num-card { padding: 7px 6px; }
+    .care-kpis .num-card .n { font-size: 24px; }
+    .visit-core { display: grid; grid-template-rows: auto 1fr; gap: 8px; height: 100%; }
+    .visit-core-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .visit-core-kpis .num-card { min-height: 48px; padding: 6px 5px; }
+    .visit-core-kpis .num-card.big .n { font-size: 34px; }
+    .visit-core-kpis .n { font-size: 24px; }
+    .visit-core-kpis .l { margin-top: 3px; font-size: 11px; }
+    .visit-quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .visit-quick-grid .num-card { min-height: 42px; padding: 5px; }
+    .visit-quick-grid .num-card .n { font-size: 22px; }
+    .visit-quick-grid .num-card .l { margin-top: 2px; font-size: 10px; }
+    .visit-health-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .visit-health-grid .num-card { min-height: 74px; }
+    .visit-health-grid .num-card .n { font-size: 34px; }
+    .visit-health-grid .num-card .l { margin-top: 4px; }
+    .visit-board { height: 100%; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+    .visit-board.two { grid-template-rows: 1fr 1fr; }
+    .visit-board-split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-height: 0; }
+    .visit-town-table table td, .visit-town-table table th { padding: 6px 7px; }
+    .visit-rank-card { display: grid; grid-template-rows: auto 1fr; gap: 8px; min-height: 0; }
+    .visit-rank-head { display: flex; align-items: center; justify-content: space-between; color: var(--dim); font-size: 12px; }
+    .visit-rank-head b { color: var(--cyan); font-size: 12px; }
+    .visit-warning-line { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+    .visit-warning-line .num-card { padding: 7px 5px; min-height: 56px; }
+    .visit-warning-line .n { font-size: 24px; }
+    .visit-mini-list { display: grid; gap: 6px; }
+    .visit-mini-item { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 7px 8px; border: 1px solid rgba(0,200,255,.16); border-radius: 3px; background: rgba(0,40,90,.32); color: var(--dim); font-size: 11px; }
+    .visit-mini-item b { color: #dff8ff; font-size: 12px; }
+    .visit-mini-item strong { color: var(--cyan); font-family: "DIN Alternate","Arial Narrow",sans-serif; font-size: 16px; }
+    .visit-mini-item.warn strong { color: var(--orange); }
+    .visit-mini-item.red strong { color: var(--red); }
+    .care-map-overlay { position: absolute; left: 12px; top: 12px; z-index: 3; display: grid; grid-template-columns: repeat(3, 90px); gap: 7px; }
+    .care-map-chip { padding: 6px 7px; border: 1px solid rgba(0,200,255,.25); border-radius: 3px; background: rgba(4,18,48,.78); color: var(--dim); font-size: 10px; }
+    .care-map-chip b { display: block; color: var(--cyan); font-size: 17px; line-height: 1; margin-bottom: 3px; font-family: "DIN Alternate","Arial Narrow",sans-serif; }
+    .care-map-legend { position: absolute; right: 12px; bottom: 10px; display: flex; gap: 10px; color: var(--dim); font-size: 11px; }
+    .care-map-legend i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; box-shadow:0 0 8px currentColor; }
+    .care-map-legend .ok i { background: var(--cyan); color: var(--cyan); }
+    .care-map-legend .bad i { background: var(--red); color: var(--red); }
+    .health-abnormal { display: grid; grid-template-rows: auto 1fr; gap: 8px; height: 100%; }
+    .abnormal-detail { display: grid; grid-template-columns: 1fr .82fr; gap: 8px; min-height: 0; }
+    .abnormal-box { min-height: 0; border: 1px solid rgba(26,74,122,.62); border-radius: 4px; background: rgba(0,25,60,.34); padding: 7px; }
+    .abnormal-box h4 { color: var(--dim); font-size: 11px; font-weight: 400; margin-bottom: 6px; }
+    .abnormal-box .row .name { width: 54px; }
+    .deal-step { display: grid; gap: 5px; }
+    .deal-step div { display: flex; align-items: center; justify-content: space-between; padding: 5px 7px; border: 1px solid rgba(0,200,255,.18); border-radius: 3px; color: var(--dim); font-size: 11px; background: rgba(0,50,110,.28); }
+    .deal-step b { color: var(--cyan); font-size: 15px; font-family: "DIN Alternate","Arial Narrow",sans-serif; }
+    .deal-step .warn b { color: var(--orange); }
+    .demand-board { height: 100%; display: grid; grid-template-rows: 86px 1.15fr .9fr; gap: 10px; }
+    .demand-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .demand-kpis .num-card { display: grid; place-items: center; padding: 7px 6px; }
+    .demand-kpis .num-card .n { font-size: 34px; }
+    .demand-mid { display: grid; grid-template-columns: .86fr 1.14fr; gap: 10px; min-height: 0; }
+    .subtle-box { min-height: 0; border: 1px solid rgba(26,74,122,.55); border-radius: 4px; background: rgba(0,25,60,.28); padding: 8px; overflow: hidden; }
+    .subtle-title { color: var(--dim); font-size: 12px; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .demand-status .legend-line { padding: 4px 0; }
+    .demand-status .legend-left { gap: 6px; }
+    .demand-region .row .name { width: 56px; }
+    .demand-region .track { height: 8px; }
+    .time-bars { height: calc(100% - 24px); display: grid; align-content: center; gap: 7px; }
+    .time-row { display: grid; grid-template-columns: 58px 1fr 38px; gap: 7px; align-items: center; color: var(--dim); font-size: 11px; }
+    .time-track { height: 10px; border-radius: 2px; background: rgba(0,200,255,.08); overflow: hidden; }
+    .time-fill { height: 100%; width: var(--w); background: linear-gradient(90deg, #00d7ff, #00ff99); box-shadow: 0 0 12px rgba(0,200,255,.32); }
+    .time-row strong { color: var(--cyan); text-align: right; font-size: 12px; font-family: "DIN Alternate","Arial Narrow",sans-serif; }
+    .table-tabs { margin-left: auto; display: flex; gap: 4px; }
+    .table-tabs button { height: 24px; padding: 0 10px; color: var(--dim); border: 1px solid rgba(0,200,255,.28); border-radius: 3px; background: rgba(0,40,90,.42); font-size: 12px; }
+    .table-tabs button.active { color: #00182d; border-color: var(--cyan); background: var(--cyan); box-shadow: 0 0 12px rgba(0,200,255,.35); }
+    .order-table-body { position: relative; }
+    .order-view { display: none; height: 100%; }
+    .order-view.active { display: block; }
+    .supply-panel { height: 100%; display: grid; grid-template-rows: 86px 1fr 1.35fr; gap: 10px; }
+    .supply-head { display: grid; grid-template-columns: 1.05fr 1fr; gap: 8px; align-items: end; border-bottom: 1px solid rgba(126,184,212,.18); padding-bottom: 8px; }
+    .supply-main span, .supply-side span { color: var(--dim); font-size: 12px; font-weight: 700; }
+    .supply-main b { display: block; margin-top: 6px; color: #ffd700; font-size: 44px; line-height: 1; font-family: "DIN Alternate","Arial Narrow",sans-serif; text-shadow: 0 0 16px rgba(255,215,0,.45); }
+    .supply-main small { color: #ffd700; font-size: 18px; }
+    .supply-side { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; text-align: right; }
+    .supply-side b { display: block; margin-top: 8px; color: var(--red); font-size: 18px; font-family: "DIN Alternate","Arial Narrow",sans-serif; }
+    .supply-side .green b { color: var(--green); }
+    .intercept-box { border: 1px solid rgba(255,153,0,.38); border-radius: 4px; overflow: hidden; background: rgba(255,153,0,.04); }
+    .intercept-title { padding: 7px 8px; color: var(--orange); font-size: 12px; font-weight: 700; border-bottom: 1px solid rgba(255,153,0,.28); }
+    .intercept-list { display: grid; }
+    .intercept-list div { padding: 5px 8px; color: var(--dim); font-size: 11px; border-bottom: 1px solid rgba(255,153,0,.18); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .demand-hot-title { color: var(--dim); font-size: 12px; margin-bottom: 7px; }
+    .demand-hot .row .name { width: 74px; }
+    .demand-hot .track { height: 9px; border-radius: 2px; background: rgba(0,200,255,.08); }
+    .demand-hot .fill { background: linear-gradient(90deg, #00d7ff, #18c9ff); }
+    .funnel { height: calc(100% - 18px); display: grid; align-content: center; gap: 7px; }
+    .funnel-row { display: grid; grid-template-columns: 58px 1fr 48px; gap: 7px; align-items: center; color: var(--dim); font-size: 11px; }
+    .funnel-track { height: 12px; border: 1px solid rgba(0,200,255,.22); border-radius: 2px; background: rgba(0,40,90,.35); overflow: hidden; }
+    .funnel-fill { height: 100%; width: var(--w); background: linear-gradient(90deg, #00d7ff, #00ff99); box-shadow: 0 0 14px rgba(0,255,153,.32); }
+    .funnel-row strong { color: var(--cyan); font-size: 12px; text-align: right; font-family: "DIN Alternate","Arial Narrow",sans-serif; }
+
+    .map { height: 100%; position: relative; overflow: hidden; border-radius: 4px; background: radial-gradient(ellipse at 45% 50%, rgba(0,120,200,.16), transparent 50%), linear-gradient(160deg, rgba(5,25,60,.9), rgba(2,12,35,.95)); }
+    #mapCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+    .map-filter { position: absolute; left: 16px; right: 16px; top: 14px; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 12px; border: 1px solid rgba(0,200,255,.32); border-radius: 5px; background: rgba(4,18,48,.82); box-shadow: inset 0 0 24px rgba(0,200,255,.1), 0 0 20px rgba(0,80,160,.2); }
+    .map-filter .region-select { height: 44px; font-size: 15px; font-weight: 700; padding-left: 12px; }
+    .map-filter .select-wrap::after { top: 20px; right: 13px; }
+    .served-regions { position: absolute; left: 16px; right: 208px; top: 90px; z-index: 5; display: grid; grid-template-columns: 130px 1fr; align-items: center; gap: 8px; min-height: 34px; padding: 5px 8px; border: 1px solid rgba(0,200,255,.22); border-radius: 4px; background: rgba(4,18,48,.72); overflow: hidden; }
+    .served-regions b { color: var(--cyan); font-size: 13px; white-space: nowrap; }
+    .served-scroll { min-width: 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%); }
+    .served-track { width: max-content; display: flex; align-items: center; gap: 7px; animation: regionFlow 28s linear infinite; }
+    .served-regions:hover .served-track { animation-play-state: paused; }
+    .served-track span { padding: 4px 10px; border: 1px solid rgba(0,200,255,.25); border-radius: 2px; color: #dff8ff; background: rgba(0,60,120,.35); font-size: 12px; white-space: nowrap; }
+    @keyframes regionFlow { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .map-warn { position: absolute; right: 16px; top: 112px; z-index: 3; width: 184px; display: grid; gap: 7px; }
+    .warn-card { padding: 7px 10px; border: 1px solid rgba(0,200,255,.25); border-radius: 3px; background: rgba(0,50,110,.58); }
+    .warn-card .top { display: flex; justify-content: space-between; color: var(--dim); }
+    .warn-card b { color: var(--red); font-size: 20px; }
+    .warn-card p { color: var(--muted); font-size: 10px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .map-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(126,184,212,.42); letter-spacing: 4px; pointer-events: none; font-size: 14px; }
+    .map-drill { position: absolute; left: 16px; bottom: 62px; z-index: 4; width: 300px; border: 1px solid rgba(0,200,255,.35); border-radius: 4px; background: rgba(4,18,48,.88); box-shadow: 0 0 18px rgba(0,120,220,.18); overflow: hidden; }
+    .map-drill-head { display: flex; align-items: center; justify-content: space-between; padding: 7px 9px; border-bottom: 1px solid rgba(26,74,122,.7); color: var(--cyan); font-size: 13px; font-weight: 700; }
+    .map-drill-head span { color: var(--dim); font-size: 10px; font-weight: 400; }
+    .map-town-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px; }
+    .map-town-summary div { min-width: 0; padding: 6px; border: 1px solid rgba(0,200,255,.18); border-radius: 3px; background: rgba(0,50,110,.34); text-align: center; }
+    .map-town-summary b { display: block; color: var(--cyan); font-size: 19px; line-height: 1; font-family: "DIN Alternate","Arial Narrow",sans-serif; }
+    .map-town-summary em { display: block; margin-top: 4px; color: var(--dim); font-size: 10px; font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .map-villages { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; padding: 0 8px 8px; }
+    .map-village { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 7px; border: 1px solid rgba(0,200,255,.14); border-radius: 3px; background: rgba(0,28,70,.46); color: #dff8ff; font-size: 11px; }
+    .map-village b { color: var(--orange); font-weight: 600; }
+    .map-marquee { position: absolute; left: 14px; right: 14px; bottom: 12px; height: 42px; z-index: 3; overflow: hidden; border: 1px solid var(--border2); border-radius: 4px; background: rgba(4,15,40,.88); }
+    .map-marquee .blink { display: inline-block; padding: 4px 10px; color: var(--red); font-weight: 700; animation: alarm .8s infinite; }
+    .marquee { white-space: nowrap; color: var(--dim); font-size: 11px; padding: 0 10px 6px; animation: marquee 24s linear infinite; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    .chart-grid { height: calc(100% - 76px); display: grid; grid-template-columns: 1.2fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; }
+    .chart-grid.overview-growth { grid-template-columns: 1.2fr 1fr; grid-template-rows: 1fr; }
+    .chart-box { min-height: 0; border: 1px solid rgba(26,74,122,.62); border-radius: 4px; background: rgba(0,25,60,.42); padding: 8px; }
+    .chart-title { color: var(--dim); font-size: 11px; margin-bottom: 4px; }
+    svg { width: 100%; height: 100%; display: block; }
+
+    .content-tabs { display: flex; gap: 4px; margin-left: auto; }
+    .tab-label { padding: 4px 12px; color: #fff; border: 1px solid var(--border2); border-radius: 2px; background: linear-gradient(85deg, rgba(30,45,255,.42), rgba(30,159,255,.42)); font-size: 12px; }
+    .video-list { display: grid; gap: 6px; height: 100%; align-content: start; }
+    .video-item { display: grid; grid-template-columns: 1fr 82px; gap: 8px; align-items: center; padding: 7px; border: 1px solid rgba(26,74,122,.7); border-radius: 4px; background: rgba(0,35,80,.35); }
+    .video-item b { color: #fff; font-size: 12px; }
+    .video-item p { color: var(--dim); font-size: 10px; line-height: 1.5; }
+    .thumb { height: 52px; display: grid; place-items: center; color: var(--cyan); border: 1px solid var(--border2); background: linear-gradient(135deg, #081a38, #15346f); font-size: 18px; }
+    .table-wrap { height: 100%; overflow: hidden; border: 1px solid rgba(26,74,122,.45); }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th { color: var(--cyan); background: rgba(0,80,140,.5); border: 1px solid var(--border); padding: 6px 4px; white-space: nowrap; }
+    td { border: 1px solid rgba(26,74,122,.45); padding: 5px 4px; text-align: center; color: var(--text); }
+    tr.alert td { background: rgba(255,68,68,.12); }
+    tr.warning td { background: rgba(255,153,0,.1); }
+    tr.flash td { animation: rowFlash .8s; }
+    @keyframes rowFlash { 50% { background: rgba(255,215,0,.25); } }
+    .auto-scroll { animation: scrollup 26s linear infinite; }
+    .auto-scroll.slow { animation-duration: 34s; }
+    @keyframes scrollup { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+    .tag { padding: 2px 6px; border-radius: 2px; font-size: 10px; color: #06152d; background: var(--cyan); white-space: nowrap; }
+    .tag.red { background: var(--red); color: #fff; }
+    .tag.orange { background: var(--orange); color: #1b0f00; }
+    .tag.green { background: var(--green); color: #001f12; }
+    .tag.gray { background: var(--gray); color: #fff; }
+
+    .monitor { height: 100%; display: grid; grid-template-rows: 130px 76px 1fr; gap: 8px; }
+    .video-large { position: relative; display: grid; place-items: center; border: 1px solid var(--border2); background: linear-gradient(135deg, #081426, #112e66); color: var(--cyan); }
+    .video-large::before { content: "▶"; font-size: 42px; opacity: .86; }
+    .video-large .cap { position: absolute; left: 8px; bottom: 7px; color: var(--dim); font-size: 11px; }
+    .mini-map { position: relative; overflow: hidden; border: 1px solid var(--border); background: radial-gradient(circle at 55% 45%, rgba(0,200,255,.12), transparent 45%), rgba(0,25,60,.55); }
+    .mini-map::before { content: ""; position: absolute; inset: 13px; border: 1px dashed rgba(0,200,255,.24); transform: rotate(-8deg); }
+    .pin { position: absolute; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 12px currentColor; }
+    .pin.blue { left: 42%; top: 55%; background: var(--cyan); color: var(--cyan); }
+    .pin.red { left: 68%; top: 38%; background: var(--red); color: var(--red); }
+    .dynamic-row { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px dashed rgba(26,74,122,.42); }
+    .avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: var(--cyan); border: 1px solid rgba(0,200,255,.35); background: rgba(0,60,120,.35); font-weight: 700; }
+    .dynamic-row b { font-size: 12px; }
+    .dynamic-row p { color: var(--dim); font-size: 10px; margin-top: 2px; max-width: 170px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .dynamic-row time { color: var(--muted); font-size: 10px; }
+    .care-map { height: 100%; position: relative; border: 1px solid rgba(0,200,255,.22); border-radius: 4px; background: radial-gradient(circle at 48% 45%, rgba(0,200,255,.16), transparent 44%), rgba(0,25,60,.55); overflow: hidden; }
+    .care-map::before { content:""; position:absolute; inset:18px; border:1px dashed rgba(0,200,255,.22); transform: rotate(-5deg); }
+    .care-map .pin { width: 14px; height: 14px; }
+    .care-map-label { position: absolute; left: 12px; bottom: 10px; color: var(--dim); font-size: 12px; }
+    .visit-plan { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; height: 100%; }
+    .visit-plan .num-card { display: grid; place-items: center; }
+    .visit-plan .num-card .n { font-size: 32px; }
+    .footer { flex-shrink: 0; padding-top: 4px; color: var(--dim); text-align: center; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="screen">
+      <header class="header">
+        <div class="brand-note"><b>展示大屏 V6.1</b><br>地区筛选 · 自动刷新 · 布局均衡</div>
+        <div class="header-center">
+          <div class="title-wrap"><span class="title-line"></span><h1>三个半医生全域智慧养老服务监控云平台</h1><span class="title-line r"></span></div>
+          <nav class="nav" id="mainNav">
+            <button class="active" data-page="overview">总控</button>
+            <button data-page="home">居家养老</button>
+            <button data-page="visit">探访关爱</button>
+            <button data-page="orders">工单监控</button>
+          </nav>
+        </div>
+        <div class="top-tools">
+          <div class="clock-box"><div id="clock">--</div><span id="regionHint">全国</span></div>
+        </div>
+      </header>
+
+      <main class="page-wrap">
+        <section class="page active" id="page-overview">
+          <div class="grid overview">
+            <div class="cols">
+              <div class="panel flex12"><div class="panel-title"><span class="title-icon"></span>服务工单总数</div><div class="panel-body elder-summary"><div class="service-total-head"><div class="service-total">2,739,378</div><span class="elder-delta">本月新增 +8389</span></div><div class="elder-age-block"><div class="elder-age-title">长者年龄分布 <b>♂ 57.2%　♀ 42.8%　平均年龄 73.6　纵轴：人数(万)</b></div><div class="elder-age-chart"><div class="elder-axis"><span class="elder-axis-label">人数</span><span>200</span><span>100</span><span>0</span></div><div class="elder-age-bars" id="overviewAge"></div></div><div class="elder-x-label">横轴：年龄段</div></div></div></div>
+              <div class="panel flex1"><div class="panel-title"><span class="title-icon"></span>服务能力</div><div class="panel-body overview-service-ability"><div class="module-kpi"><div class="num-card big"><div class="n">18,649</div><div class="l">医护助老员</div></div><div class="num-card green"><div class="n">3.7%</div><div class="l">全国服务覆盖率</div></div><div class="num-card"><div class="n">62</div><div class="l">人均照护老人</div></div></div><div class="bar-list" id="staffBars"></div><div class="ability-bottom"><span>生活能力等级</span><span>能力完好 75.4%</span><span>轻度失能 15.8%</span><span>中度失能 5.2%</span><span>重度失能 1.5%</span></div></div></div>
+              <div class="panel flex14 hot"><div class="panel-title"><span class="title-icon"></span>弱势群体专项</div><div class="panel-body"><div class="stat-row" style="grid-template-columns:repeat(5,1fr)" id="weakCards"></div><div class="weak-layout"><div class="bar-list" id="weakCoverage"></div><div class="donut" data-center="帮扶"></div><div class="bar-list weak-source" id="helpSource"></div></div></div></div>
+            </div>
+            <div class="panel" style="border-color:var(--border2)"><div class="panel-body" style="padding:0"><div class="map"><canvas id="mapCanvas"></canvas><div class="map-filter"><div class="select-wrap"><select class="region-select" id="provinceSel" aria-label="省份筛选"></select></div><div class="select-wrap"><select class="region-select" id="citySel" aria-label="城市筛选"></select></div><div class="select-wrap"><select class="region-select" id="districtSel" aria-label="区县筛选"></select></div><div class="select-wrap"><select class="region-select" id="townSel" aria-label="镇街筛选"></select></div></div><div class="served-regions" id="servedRegions"><b>已服务：4省12市</b><div class="served-scroll"><div class="served-track"><span>贵州省·贵阳市</span><span>贵州省·遵义市</span><span>贵州省·六盘水市</span><span>湖南省·长沙市</span><span>湖南省·株洲市</span><span>湖南省·湘潭市</span><span>四川省·成都市</span><span>四川省·绵阳市</span><span>广东省·广州市</span><span>广东省·深圳市</span><span>广东省·佛山市</span><span>广东省·东莞市</span><span>贵州省·贵阳市</span><span>贵州省·遵义市</span><span>贵州省·六盘水市</span><span>湖南省·长沙市</span><span>湖南省·株洲市</span><span>湖南省·湘潭市</span><span>四川省·成都市</span><span>四川省·绵阳市</span><span>广东省·广州市</span><span>广东省·深圳市</span><span>广东省·佛山市</span><span>广东省·东莞市</span></div></div></div><div class="map-warn" id="mapWarn"></div><div class="map-label" id="mapScopeLabel">镇级业务网格覆盖热力 · 点击镇查看下属村</div><div class="map-drill" id="mapDrill"></div><div class="map-marquee"><span class="blink">五大预警自动刷新</span><div class="marquee" id="mapText"></div></div></div></div></div>
+            <div class="cols">
+              <div class="panel flex16"><div class="panel-title"><span class="title-icon"></span>业务规模增长</div><div class="panel-body"><div class="module-kpi"><div class="num-card big"><div class="n">625万</div><div class="l">注册用户数</div></div><div class="num-card green"><div class="n">12.4%</div><div class="l">月度用户增长率</div></div><div class="num-card green"><div class="n">86.8%</div><div class="l">用户留存率</div></div></div><div class="chart-grid overview-growth"><div class="chart-box"><div class="chart-title">近12月用户增长折线图</div><svg id="userGrowth"></svg></div><div class="chart-box"><div class="chart-title">近12月服务次数趋势</div><svg id="serviceTrend"></svg></div></div></div></div>
+              <div class="panel"><div class="panel-title"><span class="title-icon"></span>长者慢病结构</div><div class="panel-body chronic-board"><div class="chronic-top"><div class="chronic-card"><span>占比最高慢病</span><b>高血压/高血脂 16%</b></div><div class="chronic-card hot"><span>合并慢病重点关注</span><b>62,870人</b></div></div><div class="bar-list chronic-rank" id="chronicBars"></div></div></div>
+              <div class="panel flex12"><div class="panel-title"><span class="title-icon"></span>实时服务工单<div class="content-tabs"><span class="tab-label">上门养老视频</span><span class="tab-label">本月服务统计</span></div></div><div class="panel-body realtime-list"><div class="video-list auto-scroll slow" id="videoList"></div><table style="display:none"><tbody id="monthRows"></tbody></table></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-home">
+          <div class="grid home">
+            <div class="cols">
+              <div class="panel"><div class="panel-title"><span class="title-icon"></span>长者基本情况</div><div class="panel-body"><div class="num-card big"><div class="n">3,853</div><div class="l">长者总数 · 本月新增 +12</div></div><div class="stat-row" style="margin-top:8px"><div class="num-card"><div class="n">736</div><div class="l">今日有服务</div></div><div class="num-card"><div class="n">78.6</div><div class="l">平均年龄</div></div><div class="num-card orange"><div class="n">36%</div><div class="l">80岁+</div></div></div></div></div>
+              <div class="panel hot"><div class="panel-title"><span class="title-icon"></span>今日健康异常汇总</div><div class="panel-body health-abnormal"><div class="stat-row"><div class="num-card red"><div class="n">18</div><div class="l">新增异常</div></div><div class="num-card red"><div class="n">6</div><div class="l">紧急预警</div></div><div class="num-card orange"><div class="n">24</div><div class="l">关注预警</div></div></div><div class="abnormal-detail"><div class="abnormal-box"><h4>异常类型 Top5</h4><div class="bar-list" id="abnormalTypeBars"></div></div><div class="abnormal-box"><h4>处置闭环</h4><div class="deal-step"><div><span>已通知家属</span><b>16</b></div><div><span>已派护理员</span><b>12</b></div><div class="warn"><span>待医生复核</span><b>6</b></div></div></div></div></div></div>
+              <div class="panel"><div class="panel-title"><span class="title-icon"></span>居住情况分布</div><div class="panel-body donut-grid"><div class="donut" data-center="3,853"></div><div class="legend" id="liveLegend"></div></div></div>
+              <div class="panel flex1"><div class="panel-title"><span class="title-icon"></span>关爱一老一小</div><div class="panel-body care-grid"><div class="care-kpis"><div class="num-card green"><div class="n">1,286</div><div class="l">独居高龄关爱</div></div><div class="num-card"><div class="n">436</div><div class="l">困境儿童关爱</div></div><div class="num-card orange"><div class="n">128</div><div class="l">重点随访对象</div></div><div class="num-card green"><div class="n">92%</div><div class="l">今日回访完成</div></div></div><div class="bar-list" id="careBars"></div></div></div>
+            </div>
+            <div class="cols">
+              <div class="panel flex1"><div class="panel-title"><span class="title-icon"></span>居家上门服务实时列表</div><div class="panel-body table-wrap"><table><thead><tr><th>工单号</th><th>姓名</th><th>社区</th><th>项目</th><th>护理员</th><th>计划</th><th>开始</th><th>时长</th><th>状态</th><th>满意度</th></tr></thead><tbody class="auto-scroll" id="homeOrderRows"></tbody></table></div></div>
+              <div class="panel flex1"><div class="panel-title"><span class="title-icon"></span>健康检测实时数据表</div><div class="panel-body table-wrap"><table><thead><tr><th>姓名</th><th>收缩压</th><th>心率</th><th>血糖</th><th>血氧</th><th>等级</th></tr></thead><tbody class="auto-scroll" id="healthRows"></tbody></table></div></div>
+              <div class="panel flex1"><div class="panel-title"><span class="title-icon"></span>生活环境巡查记录</div><div class="panel-body table-wrap"><table><thead><tr><th>姓名</th><th>社区</th><th>时间</th><th>食物</th><th>安全</th><th>环境</th><th>问题概述</th></tr></thead><tbody class="auto-scroll" id="inspectRows"></tbody></table></div></div>
+            </div>
+            <div class="cols">
+              <div class="panel flex12"><div class="panel-title"><span class="title-icon"></span>今日服务到访社区分布</div><div class="panel-body visit-card"><div class="visit-summary"><div class="visit-metric"><span>今日覆盖总社区</span><b id="visitCommunityTotal">45</b></div><div class="visit-metric green"><span>今日覆盖老人数</span><b id="visitElderTotal">1,420</b></div><div class="visit-metric warn"><span>未覆盖社区</span><b id="uncoveredCommunity">12</b></div></div><div class="visit-subhead"><span>社区工单热度排行 Top5</span><b>数据来源: 工单</b></div><div class="visit-top" id="visitCommunityBars"></div></div></div>
+              <div class="panel"><div class="panel-title"><span class="title-icon"></span>今日工单效率指标</div><div class="panel-body"><div class="stat-row" style="grid-template-columns:repeat(2,1fr)"><div class="num-card"><div class="n">736</div><div class="l">今日工单</div></div><div class="num-card red"><div class="n">71.7%</div><div class="l">完成率</div></div><div class="num-card orange"><div class="n">88.6%</div><div class="l">时长达标</div></div><div class="num-card green"><div class="n">94.2%</div><div class="l">回访接通</div></div></div></div></div>
+              <div class="panel"><div class="panel-title"><span class="title-icon"></span>居家养老服务需求结构</div><div class="panel-body donut-grid"><div class="donut demand" data-center="需求"></div><div class="legend" id="careDemandLegend"></div></div></div>
+              <div class="panel flex1"><div class="panel-title"><span class="title-icon"></span>家书动态实时列表</div><div class="panel-body"><div class="auto-scroll slow" id="letterRows"></div></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-visit">
+          <div class="grid visit-care">
+            <div class="cols">
+              <div class="panel"><div class="panel-title"><span class="title-icon"></span>探访关爱总览</div><div class="panel-body visit-core"><div class="visit-core-kpis"><div class="num-card big"><div class="n">286,420</div><div class="l">累计探访人次</div></div><div class="num-card green"><div class="n">94.8%</div><div class="l">本月完成率</div></div><div class="num-card red"><div class="n">73</div><div class="l">待闭环异常</div></div></div><div class="visit-quick-grid"><div class="num-card"><div class="n">8,736</div><div class="l">今日计划探访</div></div><div class="num-card green"><div class="n">7,982</div><div class="l">今日已完成</div></div><div class="num-card orange"><div class="n">621</div><div class="l">服务进行中</div></div><div class="num-card red"><div class="n">133</div><div class="l">超时未访</div></div></div></div></div>
+              <div class="panel hot"><div class="panel-title"><span class="title-icon"></span>重点对象结构</div><div class="panel-body"><div class="bar-list" id="visitFocusBars"></div></div></div>
+              <div class="panel"><div class="panel-title"><span class="title-icon"></span>关爱触达方式</div><div class="panel-body donut-grid"><div class="donut mode" data-center="触达"></div><div class="legend" id="visitModeLegend"></div></div></div>
+              <div class="panel"><div class="panel-title"><span class="title-icon"></span>镇街探访排名</div><div class="panel-body table-wrap visit-town-table"><table><thead><tr><th>镇街</th><th>行政村</th><th>服务老人</th></tr></thead><tbody id="visitTownRows"></tbody></table></div></div>
+            </div>
+            <div class="cols">
+              <div class="panel"><div class="panel-title"><span class="title-icon"></span>探访任务实时地图</div><div class="panel-body"><div class="care-map"><div class="care-map-overlay"><div class="care-map-chip"><b>45</b>覆盖镇街</div><div class="care-map-chip"><b>1,420</b>服务老人</div><div class="care-map-chip"><b>73</b>异常待闭环</div></div><span class="pin blue" style="left:38%;top:54%"></span><span class="pin blue" style="left:56%;top:42%"></span><span class="pin red" style="left:64%;top:58%"></span><span class="pin blue" style="left:47%;top:68%"></span><span class="pin red" style="left:72%;top:35%"></span><div class="care-map-label">镇街 / 村级探访任务热力 · 红色为异常待闭环</div><div class="care-map-legend"><span class="ok"><i></i>正常探访</span><span class="bad"><i></i>异常待闭环</span></div></div></div></div>
+              <div class="panel"><div class="panel-title"><span class="title-icon"></span>探访关爱趋势</div><div class="panel-body"><div class="module-kpi"><div class="num-card"><div class="n">3,139</div><div class="l">帮扶人次</div></div><div class="num-card"><div class="n">3,068</div><div class="l">上门探访</div></div><div class="num-card green"><div class="n">553</div><div class="l">电话问候</div></div></div><div class="chart-grid overview-growth" style="height:calc(100% - 72px)"><div class="chart-box"><div class="chart-title">近7日探访方式趋势</div><svg id="visitCareTrend"></svg></div><div class="chart-box"><div class="chart-title">探访对象结构</div><div class="bar-list" id="visitObjectBars"></div></div></div></div></div>
+            </div>
+            <div class="cols">
+              <div class="panel"><div class="panel-title"><span class="title-icon"></span>今日健康预警</div><div class="panel-body"><div class="visit-health-grid"><div class="num-card orange"><div class="n">956</div><div class="l">高血压关注</div></div><div class="num-card red"><div class="n">289</div><div class="l">高血糖关注</div></div></div><div class="visit-mini-list" style="margin-top:8px"><div class="visit-mini-item red"><b>慢病用药不足</b><strong>38</strong></div><div class="visit-mini-item warn"><b>连续未测量</b><strong>55</strong></div><div class="visit-mini-item"><b>家属已通知</b><strong>58</strong></div></div></div></div>
+              <div class="panel"><div class="panel-title"><span class="title-icon"></span>今日异常闭环</div><div class="panel-body health-abnormal"><div class="visit-warning-line"><div class="num-card red"><div class="n">42</div><div class="l">安全隐患</div></div><div class="num-card orange"><div class="n">31</div><div class="l">健康异常</div></div><div class="num-card orange"><div class="n">18</div><div class="l">生活保障</div></div><div class="num-card"><div class="n">22</div><div class="l">关爱缺口</div></div></div><div class="abnormal-detail"><div class="abnormal-box"><h4>处置进度</h4><div class="bar-list" id="visitDealBars"></div></div><div class="abnormal-box"><h4>闭环动作</h4><div class="deal-step"><div><span>已通知家属</span><b>58</b></div><div><span>已派单处理</span><b>49</b></div><div class="warn"><span>待复核</span><b>17</b></div></div></div></div></div></div>
+              <div class="panel flex1"><div class="panel-title"><span class="title-icon"></span>探访记录实时列表</div><div class="panel-body table-wrap"><table><thead><tr><th>对象</th><th>镇街</th><th>村</th><th>探访方式</th><th>状态</th><th>异常摘要</th></tr></thead><tbody class="auto-scroll" id="visitRows"></tbody></table></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-orders">
+          <div class="grid orders">
+            <div class="orders-top">
+              <div class="cols">
+                <div class="panel flex1"><div class="panel-title"><span class="title-icon"></span>工单运行概览</div><div class="panel-body demand-board"><div class="demand-kpis"><div class="num-card"><div class="n">1,286</div><div class="l">今日工单</div></div><div class="num-card red"><div class="n">72.4%</div><div class="l">完成率</div></div><div class="num-card red"><div class="n">12</div><div class="l">异常工单</div></div></div><div class="demand-mid"><div class="subtle-box demand-status"><div class="subtle-title"><span>状态结构</span><b>占比</b></div><div class="legend" id="orderStatusLegend"></div></div><div class="subtle-box demand-region"><div class="subtle-title"><span>区域完成率</span><b>Top6</b></div><div class="bar-list" id="regionRank"></div></div></div><div class="subtle-box"><div class="subtle-title"><span>今日工单时段分布</span><b>执行压力</b></div><div class="time-bars"><div class="time-row"><span>08-10点</span><div class="time-track"><div class="time-fill" style="--w:78%"></div></div><strong>286</strong></div><div class="time-row"><span>10-12点</span><div class="time-track"><div class="time-fill" style="--w:100%"></div></div><strong>368</strong></div><div class="time-row"><span>14-16点</span><div class="time-track"><div class="time-fill" style="--w:86%"></div></div><strong>316</strong></div><div class="time-row"><span>16-18点</span><div class="time-track"><div class="time-fill" style="--w:58%"></div></div><strong>214</strong></div></div></div></div></div>
+              </div>
+              <div class="cols">
+                <div class="panel"><div class="panel-title"><span class="title-icon"></span>工单服务总览</div><div class="panel-body"><div class="module-kpi"><div class="num-card big"><div class="n">28.4万</div><div class="l">月度服务人次</div></div><div class="num-card green"><div class="n">18.6%</div><div class="l">月度同比增长</div></div><div class="num-card green"><div class="n">98.1%</div><div class="l">本月满意度</div></div></div></div></div>
+                <div class="panel flex1"><div class="panel-title"><span class="title-icon"></span>工单明细监控<div class="table-tabs" id="orderTableTabs"><button class="active" data-table="all">实时工单</button><button data-table="exception">异常预警</button></div></div><div class="panel-body order-table-body"><div class="table-wrap order-view active" data-table-view="all"><table><thead><tr><th>工单号</th><th>老人</th><th>社区</th><th>项目</th><th>护理员</th><th>计划</th><th>开始</th><th>时长</th><th>状态</th><th>满意度</th><th>备注</th></tr></thead><tbody class="auto-scroll slow" id="orderRows"></tbody></table></div><div class="table-wrap order-view" data-table-view="exception"><table><thead><tr><th>异常类型</th><th>工单号</th><th>处理建议</th></tr></thead><tbody class="auto-scroll" id="exceptionRows"></tbody></table></div></div></div>
+              </div>
+              <div class="cols">
+                <div class="panel flex1"><div class="panel-body supply-panel"><div class="supply-head"><div class="supply-main"><span>今日护理员全勤率</span><b>92.5<small>%</small></b></div><div class="supply-side"><div><span>回访接通率</span><b>78.5%</b></div><div class="green"><span>综合投诉率</span><b>0.8%</b></div></div></div><div class="intercept-box"><div class="intercept-title">考勤异常系统拦截名单（15名）</div><div class="intercept-list" id="interceptRows"></div></div><div><div class="demand-hot-title">全平台服务需求品类热度排行 TOP8</div><div class="bar-list demand-hot" id="demandHotRows"></div></div></div></div>
+              </div>
+            </div>
+            <div class="panel"><div class="panel-title"><span class="title-icon"></span>业务增长趋势区</div><div class="panel-body" style="display:grid;grid-template-columns:1.15fr 1.15fr .8fr;gap:8px"><div class="chart-box"><div class="chart-title">近12月全局工单量增长基数规模</div><svg id="orderGrowth"></svg></div><div class="chart-box"><div class="chart-title">季度工单量同比对比</div><svg id="yoyTrend"></svg></div><div class="chart-box"><div class="chart-title">今日工单处置闭环漏斗</div><div class="funnel" id="orderFunnel"></div></div></div></div>
+          </div>
+        </section>
+      </main>
+      <footer class="footer">三个半医生全域智慧养老服务监控云平台 · 总控 / 居家养老 / 探访关爱 / 工单监控 · 四级地区筛选 · 1920×1080基准响应式缩放</footer>
+    </div>
+  </div>
+
+  <script>
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const ageData = [["60以下",20,18],["60-69",40,35],["70-79",55,48],["80-89",70,62],["90-99",35,42],["100+",8,12]];
+    const liveData = [["独居",28,"danger","#ff4444"],["空巢",18,"warn","#ff9900"],["与子女同住",22,"","#00c8ff"],["与配偶同住",15,"","#1e5aff"],["机构居住",12,"","#7e57c2"],["其他",5,"","#90a4ae"]];
+    const chronic = [["高血压/高血脂",16,""],["阿尔茨海默病",3,""],["肌肉萎缩和四肢无力",2.1,""],["心脑血管疾病",43,""],["糖尿病",23,"orange"]];
+    const careDemand = [["上门看病",35,"","#3c40bf"],["上门做家务",11,"","#39c4b7"],["康复护理",10,"","#43b63c"],["心理咨询/聊天解闷",10,"","#ffc21a"],["健康教育",10,"","#e91e4d"],["日间照料",9,"","#836bbf"],["助餐",8,"","#264f91"],["助浴",4,"","#247f73"],["老年辅助用品租赁",3,"","#236d24"]];
+    const homeOrders = [
+      ["WO20260528004","陈*明","银盆岭社区","上门擦浴","陈助老员","10:00","10:37",34,"超时","3星"],
+      ["WO20260528003","刘*国","梅溪湖社区","健康检测","赵护士","09:30","10:08",18,"异常","-"],
+      ["WO20260528001","张*云","花果园社区","助浴","李助老员","08:30","08:42",96,"服务中","-"],
+      ["WO20260528002","王*珍","望月湖社区","助餐","王护理员","09:00","09:02",42,"已完成","5星"],
+      ["WO20260528005","周*兰","桔子洲社区","巡访关爱","孙社工","11:00","-","-","待服务","-"],
+      ["WO20260528006","杨*华","咸嘉新村","助洁","黄护理员","11:30","11:32",58,"服务中","-"],
+      ["WO20260528007","赵*英","云岩社区","康复理疗","周护理员","12:20","12:25",45,"已完成","4星"],
+      ["WO20260528008","李*芳","金阳社区","精神慰藉","吴社工","13:00","13:02",38,"已完成","5星"]
+    ];
+    const healthRows = [
+      ["张*云",152,108,8.1,93,"紧急"],
+      ["陈*明",162,103,8.8,94,"紧急"],
+      ["刘*国",146,72,6.8,97,"关注"],
+      ["周*兰",138,56,7.3,96,"关注"],
+      ["王*珍",128,76,5.9,98,"正常"],
+      ["杨*华",132,80,6.1,97,"正常"]
+    ];
+    const inspection = [
+      ["张*云","花果园社区","14:22","✓","!","✓","燃气软管老化，已提醒更换"],
+      ["刘*国","梅溪湖社区","13:48","!","✓","✕","食用油不足，浴室防滑较差"],
+      ["王*珍","望月湖社区","11:35","✓","✓","✓","暂无异常"],
+      ["陈*明","银盆岭社区","10:08","✓","✕","!","燃气需立即处理，室内通风一般"],
+      ["周*兰","桔子洲社区","09:46","!","✓","✓","蔬菜储备不足"],
+      ["杨*华","咸嘉新村","09:18","✓","!","✓","消防设备过期"]
+    ];
+    const exceptions = [
+      ["超时未完成","WO20260528004","已超时185分钟；建议联系护理员"],
+      ["护理员未签到","WO20260528009","距计划时间已过42分钟；建议电话确认"],
+      ["老人投诉","WO20260528012","投诉摘要：未按时到达；建议回访"],
+      ["满意度低于3星","WO20260528012","评分2星；建议回访"],
+      ["服务时长严重偏低","WO20260528018","疑似服务未完整执行；建议核查"],
+      ["重复投诉长者","WO20260528021","建议上级介入处理"],
+      ["生活环境安全隐患未处理","WO20260528003","燃气隐患未处理；建议跟进"]
+    ];
+    const regionTree = {
+      "全国": { "全部市": ["全部区县"] },
+      "贵州省": { "全部市": ["全部区县"], "贵阳市": ["全部区县","南明区","云岩区","观山湖区","花溪区"], "遵义市": ["全部区县","红花岗区","汇川区"], "六盘水市": ["全部区县","钟山区","水城区"] },
+      "湖南省": { "全部市": ["全部区县"], "长沙市": ["全部区县","岳麓区","开福区","天心区"], "株洲市": ["全部区县","天元区","芦淞区"], "湘潭市": ["全部区县","雨湖区","岳塘区"] },
+      "四川省": { "全部市": ["全部区县"], "成都市": ["全部区县","锦江区","青羊区","武侯区"], "绵阳市": ["全部区县","涪城区","游仙区"] },
+      "广东省": { "全部市": ["全部区县"], "广州市": ["全部区县","越秀区","天河区","海珠区"], "深圳市": ["全部区县","福田区","南山区"] }
+    };
+    const townTree = {
+      "全国": ["全部镇街"],
+      "全部区县": ["全部镇街"],
+      "南明区": ["全部镇街","花果园街道","太慈桥街道","西湖路街道","中华南路街道"],
+      "云岩区": ["全部镇街","喷水池街道","黔灵镇","三桥路街道","普陀路街道"],
+      "观山湖区": ["全部镇街","金华镇","朱昌镇","百花湖镇","金阳街道"],
+      "花溪区": ["全部镇街","麦坪镇","小箐镇","久安乡","燕楼镇"],
+      "红花岗区": ["全部镇街","中华路街道","南关街道","巷口镇"],
+      "汇川区": ["全部镇街","董公寺街道","高坪街道","泗渡镇"],
+      "钟山区": ["全部镇街","凤凰街道","荷城街道","大湾镇"],
+      "水城区": ["全部镇街","双水街道","老鹰山街道","米箩镇"],
+      "岳麓区": ["全部镇街","望岳街道","梅溪湖街道","银盆岭街道"],
+      "开福区": ["全部镇街","望麓园街道","四方坪街道","青竹湖街道"],
+      "天心区": ["全部镇街","坡子街街道","桂花坪街道","黑石铺街道"],
+      "天元区": ["全部镇街","嵩山路街道","栗雨街道","马家河街道"],
+      "芦淞区": ["全部镇街","建设街道","龙泉街道","白关镇"],
+      "雨湖区": ["全部镇街","雨湖路街道","先锋街道","姜畲镇"],
+      "岳塘区": ["全部镇街","建设路街道","宝塔街道","昭山镇"],
+      "锦江区": ["全部镇街","春熙路街道","沙河街道","柳江街道"],
+      "青羊区": ["全部镇街","草市街街道","苏坡街道","府南街道"],
+      "武侯区": ["全部镇街","浆洗街街道","簇桥街道","机投桥街道"],
+      "涪城区": ["全部镇街","城厢街道","工区街道","青义镇"],
+      "游仙区": ["全部镇街","涪江街道","富乐街道","小枧镇"],
+      "越秀区": ["全部镇街","北京街道","六榕街道","东山街道"],
+      "天河区": ["全部镇街","石牌街道","车陂街道","猎德街道"],
+      "海珠区": ["全部镇街","赤岗街道","江南中街道","琶洲街道"],
+      "福田区": ["全部镇街","园岭街道","梅林街道","香蜜湖街道"],
+      "南山区": ["全部镇街","粤海街道","蛇口街道","桃源街道"]
+    };
+    const communityVisits = [["忠诚社区",85],["太慈桥",62],["白云北路",45],["万科城",38],["喷水池",24]];
+    let activeRegion = "全国";
+    function repeatRows(html) { return html + html; }
+    function tagStatus(s) { const cls = s==="已完成"||s==="正常" ? "green" : s==="服务中" ? "" : s==="待服务" ? "gray" : s==="关注"||s==="超时" ? "orange" : "red"; return `<span class="tag ${cls}">${s}</span>`; }
+    function barRows(data, max = Math.max(...data.map(x => Number(x[1]) || 1))) { return data.map(([n,v,c]) => `<div class="row"><span class="name">${n}</span><div class="track"><div class="fill ${c||""}" style="--w:${Math.min(100, Number(v)/max*100)}%"></div></div><b>${v}${typeof v==="number"&&v<100?"%":""}</b></div>`).join(""); }
+    function legendRows(data) { return data.map(([n,p,c,color]) => `<div class="legend-line ${c||""}"><span class="legend-left">${color ? `<i class="legend-swatch" style="--swatch:${color}"></i>` : ""}<span>${n}</span></span><b>${p}%</b></div>`).join(""); }
+    function drawSpark(id, data, color = "#00C8FF", fill = false) { const svg=$(id); if(!svg) return; const w=300,h=110,p=14,max=Math.max(...data),min=Math.min(...data); const pts=data.map((v,i)=>[p+i*(w-p*2)/(data.length-1),h-p-(v-min)/(max-min||1)*(h-p*2)]); const poly=pts.map(x=>x.join(",")).join(" "); svg.setAttribute("viewBox",`0 0 ${w} ${h}`); svg.innerHTML=`<g stroke="rgba(26,74,122,.75)" stroke-width="1">${[25,50,75].map(y=>`<line x1="10" y1="${y}" x2="${w-10}" y2="${y}"/>`).join("")}</g>${fill?`<polygon points="${p},${h-p} ${poly} ${w-p},${h-p}" fill="${color}22"/>`:""}<polyline points="${poly}" fill="none" stroke="${color}" stroke-width="3"/>${pts.map((pt,i)=>`<circle cx="${pt[0]}" cy="${pt[1]}" r="${i===pts.length-1?4:2}" fill="${color}"/>`).join("")}`; }
+    function drawBars(id, data, color="#00C8FF") { const svg=$(id); if(!svg) return; const w=300,h=110,max=Math.max(...data); svg.setAttribute("viewBox",`0 0 ${w} ${h}`); svg.innerHTML=data.map((v,i)=>{const bw=14,x=18+i*(w-36)/data.length,bh=v/max*78,active=i===data.length-1,fill=active?color:"#18bfff",opacity=active?1:.42+i*.04; return `<rect x="${x}" y="${h-18-bh}" width="${bw}" height="${bh}" rx="2" fill="${fill}" opacity="${opacity}"/><text x="${x+bw/2}" y="${h-5}" fill="#7eb8d4" font-size="8" text-anchor="middle">${i+1}</text>`}).join(""); }
+    function drawVisitCareTrend(id) {
+      const svg = $(id), w = 520, h = 168, p = { l: 42, r: 18, t: 16, b: 30 };
+      if(!svg) return;
+      const series = [
+        { name: "上门", color: "#00c8ff", data: [980, 1120, 1060, 1260, 1480, 1760, 1960] },
+        { name: "电话", color: "#7e57c2", data: [820, 760, 940, 910, 1160, 1320, 1280] },
+        { name: "家属", color: "#00ff99", data: [260, 280, 340, 390, 420, 510, 553] }
+      ];
+      const max = 2200, x = i => p.l + i * (w - p.l - p.r) / 6, y = v => h - p.b - v / max * (h - p.t - p.b);
+      const grid = [0, 550, 1100, 1650, 2200].map(v => `<line x1="${p.l}" y1="${y(v)}" x2="${w-p.r}" y2="${y(v)}" stroke="rgba(26,74,122,.62)"/><text x="8" y="${y(v)+4}" fill="#7eb8d4" font-size="11">${v>=1000?(v/1000).toFixed(1)+"k":v}</text>`).join("");
+      const lines = series.map(s => {
+        const pts = s.data.map((v,i)=>[x(i), y(v)]);
+        return `<polyline points="${pts.map(pt=>pt.join(",")).join(" ")}" fill="none" stroke="${s.color}" stroke-width="3"/>${pts.map((pt,i)=>`<circle cx="${pt[0]}" cy="${pt[1]}" r="${i===pts.length-1?5:3}" fill="${s.color}"/>`).join("")}`;
+      }).join("");
+      const legend = series.map((s,i)=>`<rect x="${w-182+i*58}" y="3" width="9" height="9" rx="2" fill="${s.color}"/><text x="${w-168+i*58}" y="12" fill="#dff8ff" font-size="11">${s.name}</text>`).join("");
+      const axis = ["周一","周二","周三","周四","周五","周六","今日"].map((d,i)=>`<text x="${x(i)}" y="${h-8}" fill="#9bb7c8" font-size="11" text-anchor="middle">${d}</text>`).join("");
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.innerHTML = `<g>${grid}</g><g>${legend}</g>${lines}<g>${axis}</g>`;
+    }
+    function drawOrderGrowthStyle(id) {
+      const svg = $(id), w = 600, h = 170, p = { l: 46, r: 16, t: 12, b: 28 };
+      if(!svg) return;
+      const data = [205, 216, 228, 245, 268, 304, 342, 382, 430, 487];
+      const max = 600, x = i => p.l + i * (w - p.l - p.r) / (data.length - 1), y = v => h - p.b - v / max * (h - p.t - p.b);
+      const pts = data.map((v, i) => [x(i), y(v)]);
+      const line = pts.map(pt => pt.join(",")).join(" ");
+      const area = `${p.l},${h-p.b} ${line} ${w-p.r},${h-p.b}`;
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.innerHTML = `<defs><linearGradient id="orderGrowthFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#00ff99" stop-opacity=".55"/><stop offset="1" stop-color="#00ff99" stop-opacity=".02"/></linearGradient></defs><g fill="#9bb7c8" font-size="12">${[0,150,300,450,600].map(v=>`<text x="16" y="${y(v)+4}">${v}</text>`).join("")}${[["1月",0],["4月",3],["7月",6],["10月",9]].map(([m,i])=>`<text x="${x(i)-8}" y="${h-8}">${m}</text>`).join("")}</g><polygon points="${area}" fill="url(#orderGrowthFill)"/><polyline points="${line}" fill="none" stroke="#00ff99" stroke-width="3"/><g><rect x="${w-84}" y="1" width="78" height="23" rx="4" fill="rgba(0,255,153,.12)" stroke="rgba(0,255,153,.65)"/><text x="${w-45}" y="17" fill="#00ff99" font-size="13" font-weight="700" text-anchor="middle">本月 +8.5%</text></g>`;
+    }
+    function drawYoyCompareStyle(id) {
+      const svg = $(id), w = 600, h = 170, p = { l: 46, r: 36, t: 12, b: 28 };
+      if(!svg) return;
+      const bars = [["Q1",255],["Q2",308],["Q3",392]], base = [182,214,258], max = 410;
+      const x = i => p.l + 85 + i * 180, y = v => h - p.b - v / max * (h - p.t - p.b);
+      const basePts = base.map((v, i) => [x(i), y(v)]);
+      const baseLabels = basePts.map((pt,i) => {
+        const lx = i === 0 ? pt[0] + 20 : i === 1 ? pt[0] + 22 : pt[0] + 22;
+        const ly = i === 2 ? pt[1] - 18 : pt[1] + 14;
+        return `<g><rect x="${lx-5}" y="${ly-13}" width="34" height="18" rx="3" fill="rgba(5,18,48,.86)" stroke="rgba(255,215,0,.38)"/><text x="${lx+12}" y="${ly}" fill="#ffd700" font-size="12" text-anchor="middle">${base[i]}</text></g>`;
+      }).join("");
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.innerHTML = `<g fill="#9bb7c8" font-size="12">${[0,95,190,285,380].map(v=>`<text x="14" y="${y(v)+4}">${v}</text>`).join("")}<text x="10" y="14" fill="#7eb8d4">工单量</text></g><g font-size="12"><rect x="${w-194}" y="3" width="10" height="10" rx="2" fill="#18c9ff"/><text x="${w-178}" y="13" fill="#dff8ff">本年工单量</text><line x1="${w-94}" y1="8" x2="${w-70}" y2="8" stroke="#ffd700" stroke-width="3" stroke-dasharray="5 5"/><circle cx="${w-82}" cy="8" r="4" fill="#ffd700"/><text x="${w-62}" y="13" fill="#dff8ff">去年同期</text></g>${bars.map(([q,v],i)=>`<rect x="${x(i)-11}" y="${y(v)}" width="22" height="${h-p.b-y(v)}" rx="3" fill="#18c9ff"/><text x="${x(i)}" y="${y(v)-8}" fill="#18c9ff" font-size="13" text-anchor="middle">${v}</text><text x="${x(i)}" y="${h-8}" fill="#9bb7c8" font-size="12" text-anchor="middle">${q}</text>`).join("")}<polyline points="${basePts.map(pt=>pt.join(",")).join(" ")}" fill="none" stroke="#ffd700" stroke-width="3" stroke-dasharray="6 7"/>${basePts.map(pt=>`<circle cx="${pt[0]}" cy="${pt[1]}" r="5" fill="#ffd700"/><circle cx="${pt[0]}" cy="${pt[1]}" r="2" fill="#fff"/>`).join("")}${baseLabels}`;
+    }
+    function renderOrderFunnel() {
+      const data = [["今日派单",1286],["已接单",1198],["已签到",1086],["已完成",932],["已回访",878],["满意",842]];
+      const max = data[0][1];
+      $("#orderFunnel").innerHTML = data.map(([name,value]) => `<div class="funnel-row"><span>${name}</span><div class="funnel-track"><div class="funnel-fill" style="--w:${value/max*100}%"></div></div><strong>${value}</strong></div>`).join("");
+    }
+    function renderVisitTop(data) {
+      const max = Math.max(...data.map(x => x[1]));
+      $("#visitCommunityBars").innerHTML = data.slice(0, 5).map(([name, value]) => `<div class="visit-row"><span>${name}</span><div class="visit-track"><div class="visit-fill" style="--w:${value / max * 100}%"></div></div><strong>${value}</strong></div>`).join("");
+    }
+    function fillOptions(select, values) { select.innerHTML = values.map(v => `<option value="${v}">${v}</option>`).join(""); }
+    function regionScale() { return activeRegion === "全国" ? 1 : Math.max(.42, activeRegion.length > 4 ? .52 : .68); }
+    function getTownOptions(district, city) {
+      if (district && district !== "全部区县") return townTree[district] || ["全部镇街","中心镇","示范镇","重点镇"];
+      if (city && city !== "全部市") return ["全部镇街","中心镇","示范镇","重点镇","街道办"];
+      return ["全部镇街"];
+    }
+    function initRegionFilters() {
+      const province = $("#provinceSel"), city = $("#citySel"), district = $("#districtSel"), town = $("#townSel");
+      fillOptions(province, Object.keys(regionTree));
+      function syncCities() {
+        fillOptions(city, Object.keys(regionTree[province.value]));
+        syncDistricts();
+      }
+      function syncDistricts() {
+        fillOptions(district, regionTree[province.value][city.value] || ["全部区县"]);
+        syncTowns();
+      }
+      function syncTowns() {
+        fillOptions(town, getTownOptions(district.value, city.value));
+        refreshRegionView();
+      }
+      province.addEventListener("change", syncCities);
+      city.addEventListener("change", syncDistricts);
+      district.addEventListener("change", syncTowns);
+      town.addEventListener("change", refreshRegionView);
+      syncCities();
+    }
+    function refreshRegionView() {
+      const province = $("#provinceSel").value, city = $("#citySel").value, district = $("#districtSel").value, town = $("#townSel").value;
+      activeRegion = town !== "全部镇街" ? town : district !== "全部区县" ? district : city !== "全部市" ? city : province;
+      if (townVillageData[activeRegion]) {
+        selectedTown = activeRegion;
+        renderTownDrill();
+      }
+      $("#regionHint").textContent = activeRegion;
+      $("#mapScopeLabel").textContent = `${activeRegion}镇级业务网格覆盖热力 · 点击镇查看下属村`;
+      const factor = regionScale();
+      $("#visitCommunityTotal").textContent = Math.max(8, Math.round(45 * factor));
+      $("#visitElderTotal").textContent = Math.max(120, Math.round(1420 * factor)).toLocaleString("zh-CN");
+      $("#uncoveredCommunity").textContent = Math.max(1, Math.round(12 * factor));
+      const scaledVisits = communityVisits.map(([name, value], i) => [name, Math.max(12, Math.round(value * factor + i * 2))]);
+      renderVisitTop(scaledVisits);
+      $("#mapText").textContent = `${activeRegion} 张*云 血压异常 · 紧急　　${activeRegion} 刘*国 长期未检测 · 关注　　${activeRegion} 陈*明 燃气隐患未处理　　周*兰 食物储备不足已派单`;
+    }
+    function initStatic() {
+      $("#overviewAge").innerHTML = ageData.map(([n,m,f])=>`<div class="elder-age"><div class="elder-pair"><span class="elder-bar m" style="height:${m/70*86}%"></span><span class="elder-bar f" style="height:${f/70*86}%"></span></div><span>${n}</span></div>`).join("");
+      $("#liveLegend").innerHTML = legendRows(liveData);
+      $("#chronicBars").innerHTML = barRows(chronic, 43);
+      $("#careDemandLegend").innerHTML = legendRows(careDemand);
+      $("#weakCards").innerHTML = [["独居老人",12743,"red"],["空巢老人",1093724,"orange"],["失能老人",37288,"red"],["低保长者",7236,""],["特困长者",53469,""]].map(([n,v,c])=>`<div class="num-card ${c}"><div class="n">${Number(v).toLocaleString("zh-CN")}</div><div class="l">${n}</div></div>`).join("");
+      $("#weakCoverage").innerHTML = barRows([["独居覆盖",72,"red"],["空巢覆盖",83,"orange"],["失能覆盖",8.4,"orange"],["低保覆盖",2.2,"green"],["特困覆盖",3.5,"green"]], 100);
+      $("#helpSource").innerHTML = barRows([["党政机关",11],["乡镇村委",15],["养老机构",1],["企业",2],["乡邻好友",67],["家庭医生",10]], 70);
+      $("#careBars").innerHTML = barRows([["高龄巡访",92,"green"],["儿童陪伴",86,"green"],["心理关怀",78,"orange"],["家属联络",94,"green"],["隐患闭环",72,"orange"]], 100);
+      $("#abnormalTypeBars").innerHTML = barRows([["血压",18,"red"],["血糖",13,"orange"],["心率",9,"orange"],["血氧",6,"red"],["体重",4,""]], 18);
+      $("#visitFocusBars").innerHTML = barRows([["独居老人",86,"red"],["空巢老人",79,"orange"],["失能老人",72,"orange"],["低保长者",68,""],["特困长者",61,"green"]], 100);
+      $("#visitModeLegend").innerHTML = legendRows([["上门探访",45,"","#00c8ff"],["电话关爱",26,"","#1e5aff"],["视频连线",18,"","#7e57c2"],["家属协同",11,"","#00ff99"]]);
+      $("#visitDealBars").innerHTML = barRows([["已闭环",68,"green"],["处理中",21,"orange"],["待核实",11,"red"]], 100);
+      $("#visitRows").innerHTML = repeatRows([["张*云","金华镇","蒿芝村","上门探访","已闭环","血压偏高，已提醒复测"],["刘*国","朱昌镇","茶饭村","电话关爱","处理中","连续两日未接听"],["王*珍","百花湖镇","萝卜村","视频连线","正常","精神状态良好"],["陈*明","麦坪镇","康寨村","上门探访","待复核","燃气软管老化"],["周*兰","小箐镇","合心村","家属协同","已闭环","食物储备不足已派单"]].map(r=>`<tr class="${r[4]==="待复核"?"alert":r[4]==="处理中"?"warning":""}">${r.map((c,i)=>`<td>${i===4?tagStatus(c):c}</td>`).join("")}</tr>`).join(""));
+      $("#visitTownRows").innerHTML = repeatRows([["紫城镇",43,"13,258"],["蓝塘镇",27,"8,317"],["龙窝镇",34,"6,895"],["义容镇",25,"4,236"],["柏埔镇",15,"3,242"],["黄塘镇",13,"3,641"]].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join(""));
+      $("#visitObjectBars").innerHTML = barRows([["独居老人",55,"red"],["空巢老人",44,"orange"],["失能老人",28,"orange"],["半失能",21,""],["高龄老人",63,"green"],["重点慢病",37,""]], 63);
+      $("#mapWarn").innerHTML = [["健康预警",103523,"血压/血糖/心率/血氧/体重异常"],["安全预警",2000,"住房/用电/燃气/饮水/消防"],["生活保障",13653,"食物储备不足/日用品短缺"],["居住环境",120,"卫生/通风/防滑问题"],["社会关怀",22712,"长期未探访/未检测/失联风险"]].map(([n,v,p],i)=>`<div class="warn-card"><div class="top"><span>${n}</span><b style="color:${i===1||i===4?"var(--red)":"var(--orange)"}">${Number(v).toLocaleString("zh-CN")}</b></div><p>${p}</p></div>`).join("");
+      $("#mapText").textContent = "张*云 血压异常 · 紧急　　刘*国 长期未检测 · 关注　　陈*明 燃气隐患未处理　　周*兰 食物储备不足已派单　　张*云 血压异常 · 紧急";
+      $("#staffBars").innerHTML = barRows([["助老员",75.3],["村医",12.6],["志愿者",3],["其他",9.1]], 100);
+      $("#videoList").innerHTML = repeatRows([["花果园社区","张*云","14:28"],["梅溪湖社区","刘*国","13:54"],["银盆岭社区","陈*明","11:36"],["望月湖社区","王*珍","10:18"]].map(v=>`<div class="video-item"><div><b>${v[0]} · ${v[1]}</b><p>上门服务视频 · ${v[2]} 上传 · 已脱敏</p></div><div class="thumb">▶</div></div>`).join(""));
+      renderVisitTop(communityVisits);
+      const month = [["贵阳市","观山湖","金阳","碧海社区",386],["贵阳市","南明区","花果园","松山社区",271],["遵义市","红花岗","中华路","幸福社区",198],["六盘水","钟山区","凤凰","明湖社区",162],["贵阳市","云岩区","黔灵","宅吉社区",236]];
+      $("#monthRows").innerHTML = repeatRows(month.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join(""));
+      $("#healthRows").innerHTML = repeatRows(healthRows.map(r=>`<tr class="${r[5]==="紧急"?"alert":r[5]==="关注"?"warning":""}">${r.map((c,i)=>`<td>${i===5?tagStatus(c):c}</td>`).join("")}</tr>`).join(""));
+      $("#homeOrderRows").innerHTML = repeatRows(homeOrders.map(r=>`<tr class="${["超时","异常"].includes(r[8])?"alert":r[8]==="服务中"?"flash":""}">${r.map((c,i)=>`<td>${i===8?tagStatus(c):c}</td>`).join("")}</tr>`).join(""));
+      $("#inspectRows").innerHTML = repeatRows(inspection.map(r=>`<tr class="${r.join("").includes("✕")?"alert":r.join("").includes("!")?"warning":""}">${r.map((c,i)=>`<td class="${c==="✕"?"danger":c==="!"?"warn":c==="✓"?"ok":""}">${c}</td>`).join("")}</tr>`).join(""));
+      $("#letterRows").innerHTML = repeatRows([["张","张*云","今天完成助浴服务，精神状态良好","2分钟前"],["王","王*珍","午餐已送达并签收，反馈口味清淡合适","12分钟前"],["刘","刘*国","血压复测后已提醒家属关注","20分钟前"],["周","周*兰","护理员陪同散步15分钟","36分钟前"]].map(r=>`<div class="dynamic-row"><div class="avatar">${r[0]}</div><div><b>${r[1]}</b><p>${r[2]}</p></div><time>${r[3]}</time></div>`).join(""));
+      $("#orderStatusLegend").innerHTML = legendRows([["已完成",45,"ok","#00ff99"],["服务中",25,"","#00c8ff"],["待服务",20,"","#1e5aff"],["超时",6,"warn","#ff9900"],["投诉",3,"danger","#ff4444"],["异常",1,"danger","#c2185b"]]);
+      $("#regionRank").innerHTML = barRows([["乌当区",78,"red"],["花溪区",82,"red"],["白云区",84,"red"],["观山湖",88,"orange"],["云岩区",91,"orange"],["南明区",94,"green"]], 100);
+      $("#exceptionRows").innerHTML = repeatRows(exceptions.map((r,i)=>`<tr class="${i===0||i===2||i===6?"alert":"warning"}"><td><span class="tag ${i===0||i===2||i===6?"red":"orange"}">${r[0]}</span></td><td>${r[1]}</td><td style="text-align:left">${r[2]}</td></tr>`).join(""));
+      $("#orderRows").innerHTML = repeatRows(homeOrders.map(r=>`<tr class="${["超时","异常"].includes(r[8])?"alert":r[8]==="服务中"?"flash":""}">${["0","1","2","3","4","5","6","7","8","9"].map(i=>`<td>${Number(i)===8?tagStatus(r[i]):r[i]}</td>`).join("")}<td>${["超时","异常"].includes(r[8])?"!":""}</td></tr>`).join(""));
+      $("#interceptRows").innerHTML = [["李梅","明明站","缺卡"],["王强","云岩站","迟到"],["赵雪","白云站","缺卡"],["陈冲","观山湖","请假"]].map(r=>`<div>${r[0]}（${r[1]}）- ${r[2]}</div>`).join("");
+      $("#demandHotRows").innerHTML = barRows([["上门助洁",120],["健康量测",90],["上门助餐",85],["理发仪容",60],["代配代购",55],["陪诊就医",45],["适老改造",30],["其它关怀",20]], 120);
+      drawSpark("#userGrowth",[62,66,68,72,76,81,86,91,96,101,108,116],"#00C8FF",true);
+      drawBars("#serviceTrend",[28,31,30,35,38,42,39,44,48,51,56,62],"#00FF99");
+      drawOrderGrowthStyle("#orderGrowth");
+      drawYoyCompareStyle("#yoyTrend");
+      drawVisitCareTrend("#visitCareTrend");
+      renderOrderFunnel();
+    }
+    const canvas = $("#mapCanvas"), ctx = canvas.getContext("2d");
+    let pulse = 0, selectedTown = "金华镇", currentTownHit = [];
+    const townVillageData = {
+      "金华镇": { people: 1286, warn: 18, villages: [["蒿芝村",5],["金华村",4],["何官村",3],["翁井村",2],["三铺村",2],["下铺村",2]] },
+      "朱昌镇": { people: 986, warn: 12, villages: [["朱昌村",3],["茶饭村",2],["长冲村",2],["石头村",2],["赵官村",2],["窦官村",1]] },
+      "百花湖镇": { people: 824, warn: 10, villages: [["百花湖村",3],["萝卜村",2],["三堡村",2],["温水村",1],["谷腊村",1],["上麦村",1]] },
+      "麦坪镇": { people: 752, warn: 9, villages: [["麦坪村",2],["杉木村",2],["康寨村",2],["戈寨村",1],["落底村",1],["刘庄村",1]] },
+      "小箐镇": { people: 636, warn: 7, villages: [["小箐村",2],["新场村",1],["合心村",1],["石门村",1],["龙井村",1],["茶园村",1]] },
+      "久安乡": { people: 518, warn: 6, villages: [["久安村",2],["打通村",1],["巩固村",1],["拐耳村",1],["雪厂村",1],["同心村",0]] },
+      "燕楼镇": { people: 462, warn: 5, villages: [["燕楼村",1],["谷蒙村",1],["槐舟村",1],["旧盘村",1],["坝楼村",1],["新井村",0]] }
+    };
+    const townNodesData = [
+      ["金华镇",.47,.60,128,"hot"],["朱昌镇",.55,.53,98,"warm"],["百花湖镇",.38,.51,82,"mid"],
+      ["麦坪镇",.62,.66,75,"mid"],["小箐镇",.33,.68,63,"low"],["久安乡",.48,.44,52,"low"],["燕楼镇",.68,.48,46,"low"]
+    ];
+    function resizeCanvas(){ const dpr=window.devicePixelRatio||1,r=canvas.getBoundingClientRect(); canvas.width=r.width*dpr; canvas.height=r.height*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+    function regionPath(w,h){
+      const pts = [[.21,.30],[.28,.25],[.33,.18],[.43,.16],[.52,.19],[.60,.16],[.68,.20],[.76,.26],[.82,.33],[.78,.40],[.83,.49],[.76,.54],[.72,.63],[.63,.62],[.58,.72],[.49,.70],[.43,.78],[.35,.73],[.29,.67],[.22,.66],[.18,.58],[.13,.54],[.17,.45],[.12,.38]];
+      ctx.beginPath();
+      pts.forEach(([x,y],i)=> i ? ctx.lineTo(w*x,h*y) : ctx.moveTo(w*x,h*y));
+      ctx.closePath();
+    }
+    function drawChinaMesh(w,h){
+      const lines = [
+        [[.24,.31],[.36,.30],[.47,.34],[.60,.30],[.73,.35]],
+        [[.22,.43],[.35,.42],[.48,.46],[.62,.43],[.78,.48]],
+        [[.25,.57],[.39,.54],[.53,.58],[.66,.55],[.73,.63]],
+        [[.34,.23],[.37,.38],[.35,.54],[.42,.70]],
+        [[.50,.21],[.49,.37],[.54,.53],[.50,.69]],
+        [[.64,.23],[.62,.39],[.66,.52],[.61,.64]]
+      ];
+      ctx.save();
+      ctx.strokeStyle = "rgba(0,200,255,.18)";
+      ctx.lineWidth = 1;
+      lines.forEach(points => {
+        ctx.beginPath();
+        points.forEach(([x,y],i)=> i ? ctx.lineTo(w*x,h*y) : ctx.moveTo(w*x,h*y));
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+    function renderTownDrill() {
+      const data = townVillageData[selectedTown] || townVillageData["金华镇"];
+      $("#mapDrill").innerHTML = `<div class="map-drill-head">${selectedTown}<span>下属村实时清单</span></div><div class="map-town-summary"><div><b>${data.people.toLocaleString("zh-CN")}</b><em>覆盖长者</em></div><div><b>${data.villages.length}</b><em>覆盖村</em></div><div><b style="color:var(--orange)">${data.warn}</b><em>今日预警</em></div></div><div class="map-villages">${data.villages.map(([name,warn])=>`<div class="map-village"><span>${name}</span><b>${warn}</b></div>`).join("")}</div>`;
+    }
+    function mapNodes() { return townNodesData; }
+    function drawMap(){ const w=canvas.clientWidth,h=canvas.clientHeight; ctx.clearRect(0,0,w,h); pulse+=.016; ctx.save(); ctx.shadowColor="rgba(0,200,255,.35)"; ctx.shadowBlur=18; regionPath(w,h); ctx.fillStyle="rgba(0,92,170,.22)"; ctx.fill(); ctx.strokeStyle="rgba(0,200,255,.76)"; ctx.lineWidth=2; ctx.stroke(); ctx.restore(); drawChinaMesh(w,h); [["镇级网格",.73,.26],["村级点位",.76,.56],["服务微站",.58,.78]].forEach(([name,x,y])=>{ctx.strokeStyle="rgba(0,200,255,.36)"; ctx.lineWidth=1.4; ctx.beginPath(); ctx.ellipse(w*x,h*y,w*.018,h*.026,0,0,Math.PI*2); ctx.stroke(); ctx.fillStyle="rgba(126,184,212,.55)"; ctx.font="10px Microsoft YaHei"; ctx.fillText(name,w*x+10,h*y+4);}); for(let i=0;i<7;i++){ ctx.save(); ctx.translate(w*(.30+i*.07), h*(.30+(i%3)*.13)); ctx.rotate((i%2?-1:1)*.25); ctx.strokeStyle="rgba(0,200,255,.10)"; ctx.beginPath(); ctx.ellipse(0,0,w*.13,h*.045,0,0,Math.PI*2); ctx.stroke(); ctx.restore(); } currentTownHit = []; mapNodes().forEach(([name,xp,yp,val,lv],i)=>{ const x=xp*w,y=yp*h,color=lv==="hot"?"#ff4444":lv==="warm"?"#ff9900":lv==="mid"?"#ffee58":"#00ff99", active=name===selectedTown; currentTownHit.push({name,x,y,r:26}); if(active){ ctx.beginPath(); ctx.arc(x,y,34+Math.sin(pulse*5)*3,0,Math.PI*2); ctx.strokeStyle="rgba(0,200,255,.78)"; ctx.lineWidth=2; ctx.stroke(); } ctx.beginPath(); ctx.arc(x,y,10+val/12+Math.sin(pulse*5+i)*5,0,Math.PI*2); ctx.strokeStyle=color+"80"; ctx.lineWidth=active?2:1; ctx.stroke(); ctx.beginPath(); ctx.arc(x,y,7+val/18,0,Math.PI*2); ctx.fillStyle=color; ctx.shadowColor=color; ctx.shadowBlur=14; ctx.fill(); ctx.shadowBlur=0; ctx.save(); ctx.translate(x+18,y+14); ctx.rotate(Math.PI/4); ctx.fillStyle=active?"#00ff99":"#00c8ff"; ctx.fillRect(-5,-5,10,10); ctx.restore(); ctx.fillStyle=active?"#ffffff":"#dff8ff"; ctx.font=`${active?13:12}px Microsoft YaHei`; ctx.textAlign="center"; ctx.fillText(`${name} ${Math.round(val*10)}人`,x,y-18); }); requestAnimationFrame(drawMap); }
+    function tick(){ $("#clock").textContent = new Date().toLocaleString("zh-CN", { hour12:false }); }
+    function switchPage(page) {
+      const target = $(`#mainNav button[data-page="${page}"]`);
+      if(!target) return;
+      $$("#mainNav button").forEach(x=>x.classList.toggle("active", x===target));
+      $$(".page").forEach(p=>p.classList.toggle("active", p.id === "page-" + page));
+    }
+    $("#mainNav").onclick = e => { const b = e.target.closest("button[data-page]"); if(!b) return; switchPage(b.dataset.page); };
+    $("#orderTableTabs").onclick = e => { const b = e.target.closest("button[data-table]"); if(!b) return; $$("#orderTableTabs button").forEach(x=>x.classList.toggle("active", x===b)); $$("[data-table-view]").forEach(v=>v.classList.toggle("active", v.dataset.tableView === b.dataset.table)); };
+    canvas.addEventListener("click", e => {
+      const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      const hit = currentTownHit.find(n => Math.hypot(n.x - x, n.y - y) <= n.r);
+      if(!hit) return;
+      selectedTown = hit.name;
+      renderTownDrill();
+      $("#mapText").textContent = `${selectedTown}已下钻到村级：${townVillageData[selectedTown].villages.map(v=>v[0]).join("、")}；右侧预警同步刷新。`;
+    });
+    initStatic(); initRegionFilters(); renderTownDrill(); tick(); setInterval(tick,1000); resizeCanvas(); drawMap(); switchPage(new URLSearchParams(location.search).get("page") || "overview"); window.addEventListener("resize", resizeCanvas);
+  </script>
+</body>
+</html>
